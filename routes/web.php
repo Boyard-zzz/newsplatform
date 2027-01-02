@@ -1,11 +1,21 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\CommentController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+
+Route::get('/', [ArticleController::class, 'index'])->name('articles.index');
+Route::get('/nieuws/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
+Route::post('/nieuws/{article:slug}/reacties', [CommentController::class, 'store'])->name('comments.store');
+
+// Beheerkant (voor het toevoegen, bewerken en verwijderen van artikelen)
+Route::prefix('beheer')->name('admin.')->group(function () {
+    Route::resource('artikelen', AdminArticleController::class)
+        ->parameters(['artikelen' => 'article'])
+        ->except(['show'])
+
+
 });
-
-require __DIR__.'/settings.php';
